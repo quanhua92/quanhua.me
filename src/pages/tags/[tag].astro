@@ -1,0 +1,64 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getAllTags, getPublishedBlog, getPublishedNews, formatDate } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const tags = await getAllTags();
+  return [...tags.keys()].map((tag) => ({
+    params: { tag },
+    props: { tag },
+  }));
+}
+
+const { tag } = Astro.props;
+const [blog, news] = await Promise.all([getPublishedBlog(), getPublishedNews()]);
+
+const items = [
+  ...blog
+    .filter((p) => p.data.tags.includes(tag))
+    .map((p) => ({
+      href: `/blog/${p.id}/`,
+      kind: "Blog",
+      title: p.data.title,
+      summary: p.data.summary,
+      date: p.data.date,
+    })),
+  ...news
+    .filter((n) => n.data.tags.includes(tag))
+    .map((n) => ({
+      href: `/news/${n.id}/`,
+      kind: "News",
+      title: n.data.title,
+      summary: n.data.summary,
+      date: n.data.date,
+    })),
+].sort((a, b) => b.date.getTime() - a.date.getTime());
+---
+
+<Base title={`#${tag}`} description={`Posts and notes tagged #${tag}.`}>
+  <div class="max-w-3xl">
+    <p class="font-mono text-xs text-[var(--text-muted)]">Topic</p>
+    <h1 class="mt-1 text-3xl font-bold tracking-tight">#{tag}</h1>
+
+    <ul class="mt-8 divide-y divide-[var(--border)]">
+      {
+        items.map((item) => (
+          <li class="py-5 first:pt-0">
+            <a href={item.href} class="group block">
+              <div class="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+                <span class="rounded border border-[var(--border)] px-1.5 py-0.5 font-mono text-[10px]">
+                  {item.kind}
+                </span>
+                <time datetime={item.date.toISOString()}>{formatDate(item.date)}</time>
+              </div>
+              <h2 class="mt-1.5 text-lg font-semibold group-hover:text-[var(--accent)]">
+                {item.title}
+              </h2>
+              <p class="mt-1 text-sm text-[var(--text-muted)]">{item.summary}</p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

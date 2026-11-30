@@ -1,0 +1,193 @@
+---
+import type { MarkdownHeading } from "astro";
+import "katex/dist/katex.min.css";
+import Base from "./Base.astro";
+import { formatDate } from "../lib/content";
+
+interface NavItem {
+  href: string;
+  title: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  date: Date;
+  updated?: Date;
+  tags: string[];
+  readingMinutes?: number;
+  section: "Blog" | "News";
+  sectionHref: string;
+  headings: MarkdownHeading[];
+  needsMermaid?: boolean;
+  prev?: NavItem;
+  next?: NavItem;
+}
+
+const {
+  title,
+  description,
+  date,
+  updated,
+  tags,
+  readingMinutes,
+  section,
+  sectionHref,
+  headings,
+  needsMermaid = false,
+  prev,
+  next,
+} = Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+<Base title={title} description={description} ogType="article">
+  <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_220px]">
+    <article class="min-w-0 max-w-[70ch]">
+      <div class="mb-6 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+        <a href={sectionHref} class="font-medium hover:text-[var(--text)]">
+          ← {section}
+        </a>
+        <span>·</span>
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {
+          updated && (
+            <>
+              <span>·</span>
+              <span>Updated {formatDate(updated)}</span>
+            </>
+          )
+        }
+        {
+          readingMinutes && (
+            <>
+              <span>·</span>
+              <span>{readingMinutes} min read</span>
+            </>
+          )
+        }
+      </div>
+
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+      <p class="mt-3 text-base text-[var(--text-muted)]">{description}</p>
+
+      {
+        tags.length > 0 && (
+          <div class="mt-4 flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <a
+                href={`/tags/${tag}/`}
+                class="rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]"
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="prose mt-10">
+        <slot />
+      </div>
+
+      {
+        (prev || next) && (
+          <nav
+            data-no-print
+            class="mt-14 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-6 sm:grid-cols-2"
+          >
+            <div>
+              {prev && (
+                <a
+                  href={prev.href}
+                  class="block rounded-lg border border-[var(--border)] p-3.5 transition-colors hover:border-[var(--accent)]"
+                >
+                  <div class="text-xs text-[var(--text-muted)]">← Previous</div>
+                  <div class="mt-1 text-sm font-medium">{prev.title}</div>
+                </a>
+              )}
+            </div>
+            <div class="sm:text-right">
+              {next && (
+                <a
+                  href={next.href}
+                  class="block rounded-lg border border-[var(--border)] p-3.5 transition-colors hover:border-[var(--accent)]"
+                >
+                  <div class="text-xs text-[var(--text-muted)]">Next →</div>
+                  <div class="mt-1 text-sm font-medium">{next.title}</div>
+                </a>
+              )}
+            </div>
+          </nav>
+        )
+      }
+    </article>
+
+    {
+      tocHeadings.length > 0 && (
+        <aside class="hidden lg:block">
+          <div class="sticky top-20 border-l border-[var(--border)] pl-4">
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              Outline
+            </p>
+            <ul id="toc-list" class="mt-3 space-y-2 text-xs">
+              {tocHeadings.map((heading) => (
+                <li class:list={[heading.depth === 3 && "pl-3"]}>
+                  <a
+                    href={`#${heading.slug}`}
+                    data-toc-link={heading.slug}
+                    class="block leading-snug text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      )
+    }
+  </div>
+
+  {
+    tocHeadings.length > 0 && (
+      <script is:inline>
+        (() => {
+          const links = Array.from(document.querySelectorAll("[data-toc-link]"));
+          if (links.length === 0) return;
+          const map = new Map(links.map((el) => [el.getAttribute("data-toc-link"), el]));
+          const headings = Array.from(map.keys())
+            .map((id) => (id ? document.getElementById(id) : null))
+            .filter(Boolean);
+
+          const setActive = (id) => {
+            for (const [slug, el] of map.entries()) {
+              el.classList.toggle("text-[var(--accent)]", slug === id);
+              el.classList.toggle("font-medium", slug === id);
+            }
+          };
+
+          const observer = new IntersectionObserver(
+            (entries) => {
+              const visible = entries.find((e) => e.isIntersecting);
+              if (visible?.target?.id) setActive(visible.target.id);
+            },
+            { rootMargin: "-80px 0px -70% 0px", threshold: 0 },
+          );
+
+          headings.forEach((h) => observer.observe(h));
+        })();
+      </script>
+    )
+  }
+
+  {
+    needsMermaid && (
+      <script>
+        import { initMermaid } from "../scripts/mermaid-client";
+        initMermaid();
+      </script>
+    )
+  }
+</Base>
