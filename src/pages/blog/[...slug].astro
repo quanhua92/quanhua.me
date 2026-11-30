@@ -1,0 +1,44 @@
+---
+import { render } from "astro:content";
+import "katex/dist/katex.min.css";
+import "../../styles/global.css";
+import { getPublishedBlog, hasMermaidBlock, formatDate } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedBlog();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const needsMermaid = hasMermaidBlock(post.body);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{post.data.title} — Quan Hua</title>
+  </head>
+  <body class="bg-white text-zinc-900 antialiased">
+    <main class="mx-auto max-w-2xl px-6 py-16">
+      <p class="text-sm text-zinc-500">{formatDate(post.data.date)}</p>
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight">{post.data.title}</h1>
+      <article class="mt-8 space-y-4">
+        <Content />
+      </article>
+    </main>
+    {
+      needsMermaid && (
+        <script>
+          import { initMermaid } from "../../scripts/mermaid-client";
+          initMermaid();
+        </script>
+      )
+    }
+  </body>
+</html>

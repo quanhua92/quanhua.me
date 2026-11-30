@@ -3,6 +3,9 @@ import cloudflare from "@astrojs/cloudflare";
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import { remarkMermaid } from "./src/lib/remark-mermaid.ts";
 
 export default defineConfig({
   site: "https://quanhua.me",
@@ -14,6 +17,17 @@ export default defineConfig({
     },
   }),
   integrations: [mdx(), react()],
+  markdown: {
+    remarkPlugins: [remarkMermaid, [remarkMath, { singleDollarTextMath: true }]],
+    rehypePlugins: [rehypeKatex],
+    shikiConfig: {
+      themes: {
+        light: "github-light",
+        dark: "github-dark-default",
+      },
+      defaultColor: false,
+    },
+  },
   vite: {
     plugins: [tailwindcss()],
   },

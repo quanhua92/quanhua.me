@@ -1,0 +1,47 @@
+---
+title: "Building quanhua.me: Static-First Reader with LaTeX and Mermaid"
+date: 2026-11-30
+summary: "Why I built a minimal Astro + Cloudflare personal site with build-time KaTeX, conditional Mermaid, and zero unnecessary client JS."
+tags: ["astro", "engineering", "cloudflare"]
+---
+
+I wanted a fast personal home on `quanhua.me` that feels like a clean technical reader—supporting **LaTeX math**, **Mermaid diagrams**, and **interactive MDX islands** without shipping an editor or a heavy theme.
+
+## Build-Time LaTeX (0 KB Client JS)
+
+Inline math like $E = mc^2$ and scaled dot-product attention render directly to HTML and CSS at build time via `remark-math` and `rehype-katex`:
+
+$$
+\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right) V
+$$
+
+Even currency values like \$2.48 for year one and \$19.98 for renewal stay plain text when escaped cleanly.
+
+## Conditional Mermaid Diagrams
+
+Pages without diagrams ship **0 KB** of Mermaid JavaScript. On pages that contain a diagram, Mermaid is dynamically imported and re-rendered automatically on light/dark theme switches:
+
+```mermaid
+flowchart LR
+  MD[Markdown / MDX] --> Astro[Astro Build]
+  Astro --> HTML[Static HTML + KaTeX + Shiki]
+  Astro --> API["/api/* Cloudflare Worker"]
+  HTML --> Edge[Cloudflare Edge]
+  API --> Edge
+```
+
+## Dual-Theme Code Blocks
+
+Code blocks are highlighted at build time with Shiki using CSS variables:
+
+```ts
+export function kvCacheBytes(
+  layers: number,
+  heads: number,
+  headDim: number,
+  seqLen: number,
+  bytesPerParam = 2,
+): number {
+  return 2 * layers * heads * headDim * seqLen * bytesPerParam;
+}
+```
