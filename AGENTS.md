@@ -9,8 +9,8 @@ Personal site, blog, news/notes, and interactive MDX reader for **Quan Hua** (`q
 ```text
 quanhua.me/
 ├── astro.config.mjs            # Static output, CF adapter, KaTeX, Shiki, Mermaid, port 8888
-├── wrangler.jsonc              # Cloudflare Pages / Workers runtime config
-├── public/                     # favicon.svg, robots.txt
+├── wrangler.jsonc              # Cloudflare Workers + Static Assets config
+├── public/                     # favicon.svg, robots.txt, .assetsignore
 └── src/
     ├── content.config.ts       # Zod schemas for `blog` and `news`
     ├── content/

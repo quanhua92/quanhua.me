@@ -8,8 +8,8 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "cf:preview": "wrangler pages dev dist",
-    "deploy": "astro build && wrangler deploy"
+    "cf:preview": "wrangler dev",
+    "deploy": "pnpm build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.0",

@@ -21,7 +21,7 @@ pnpm install
 pnpm dev          # http://localhost:8888 (default port in astro.config.mjs)
 pnpm check        # astro check (TypeScript + Astro diagnostics)
 pnpm build        # astro check && astro build
-pnpm cf:preview   # wrangler pages dev dist (tests /api/health in Workers runtime)
+pnpm cf:preview   # wrangler dev (tests static assets + /api/health in Workers runtime)
 ```
 
 ## Authoring Content
@@ -40,30 +40,30 @@ pnpm cf:preview   # wrangler pages dev dist (tests /api/health in Workers runtim
 - **Interactive MDX widgets:** Import React components from `src/components/` and mount with `client:visible`.
 - **LaTeX & Currency:** Use `$...$` for inline math, `$$...$$` for display math, and escape literal currency signs (`\$2.48`).
 
-## Deploy to Cloudflare
+## Deploy to Cloudflare Workers
 
-### Option A: Cloudflare Pages (Git-Connected — Recommended)
+### Option A: Git-Connected Workers Build (Recommended)
 
-1. Push this repo to GitHub (e.g., `quanhua92/quanhua.me`).
-2. In the **Cloudflare Dashboard** → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-3. Select the repository and configure:
-   - **Framework preset:** `Astro`
-   - **Build command:** `pnpm build`
-   - **Build output directory:** `dist`
-   - **Environment variable:** `NODE_VERSION=22`
-4. Click **Save and Deploy**. Every push to `main` auto-builds and deploys to the edge.
+1. Push this repo to GitHub (`quanhua92/quanhua.me`).
+2. In the **Cloudflare Dashboard** → **Workers & Pages** → **Create** → **Continue with GitHub**.
+3. Select `quanhua92/quanhua.me` and configure:
+   - **Project name:** `quanhua-me`
+   - **Build command:** `pnpm run build`
+   - **Deploy command:** `npx wrangler deploy`
+   - **Non-production (Preview) deploy command:** `npx wrangler versions upload` *(or leave Cloudflare's default)*
+4. Click **Deploy**. `wrangler.jsonc` wires `dist/_worker.js/index.js` + static `dist/` assets automatically (`public/.assetsignore` keeps `_worker.js` and `_routes.json` out of public assets).
 
 ### Option B: Direct CLI Deploy (`wrangler`)
 
 ```bash
 pnpm build
-npx wrangler pages deploy dist --project-name=quanhua-me
+npx wrangler deploy
 ```
 
 ### Custom Domain, SSL, Email & Redirects
 
 1. **DNS:** Add `quanhua.me` to Cloudflare and update nameservers at your registrar (Namecheap).
-2. **Custom domain:** In Cloudflare Pages → **Custom domains** → add `quanhua.me` (and optionally `www.quanhua.me`).
+2. **Custom domain:** In your Worker (`quanhua-me`) → **Settings** → **Domains & Routes** → **Add** → **Custom domain** → `quanhua.me`.
 3. **SSL/TLS:** Set Cloudflare SSL/TLS encryption mode to **Full (Strict)** (avoids redirect loops).
 4. **Email Routing (optional):** Enable Cloudflare Email Routing for `hi@quanhua.me` → your personal inbox, and verify SPF/DKIM/DMARC records.
 5. **Old domain redirect:** Add a **Redirect Rule** (301) on `huahongquan.com` → `https://quanhua.me`.
