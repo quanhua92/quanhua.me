@@ -5,4 +5,4 @@ summary: "Picked quanhua.me as a shorter personal home alongside barellm.com, po
 tags: ["meta", "launch"]
 ---
 
-Moved from `huahongquan.com` to **`quanhua.me`** for a shorter, easier-to-say personal domain. Setting it up with Astro, TypeScript, KaTeX, Mermaid, and Cloudflare edge hosting.
+Launched **`quanhua.me`** as a clean, short personal home—built with Astro, TypeScript, KaTeX, Mermaid, and Cloudflare Workers.

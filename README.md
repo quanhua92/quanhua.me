@@ -66,8 +66,7 @@ npx wrangler deploy
 2. **Custom domain:** In your Worker (`quanhua-me`) → **Settings** → **Domains & Routes** → **Add** → **Custom domain** → `quanhua.me`.
 3. **SSL/TLS:** Set Cloudflare SSL/TLS encryption mode to **Full (Strict)** (avoids redirect loops).
 4. **Email Routing (optional):** Enable Cloudflare Email Routing for `hi@quanhua.me` → your personal inbox, and verify SPF/DKIM/DMARC records.
-5. **Old domain redirect:** Add a **Redirect Rule** (301) on `huahongquan.com` → `https://quanhua.me`.
-6. **Verify live endpoints:**
+5. **Verify live endpoints:**
    - `https://quanhua.me/`
    - `https://quanhua.me/blog/`
    - `https://quanhua.me/news/`
