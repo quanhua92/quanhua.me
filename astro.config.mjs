@@ -14,6 +14,9 @@ export default defineConfig({
   server: {
     port: 8888,
   },
+  devToolbar: {
+    enabled: false,
+  },
   adapter: cloudflare({
     imageService: "compile",
     platformProxy: {
