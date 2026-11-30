@@ -31,6 +31,7 @@ const navLinks = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta id="theme-color-meta" name="theme-color" content="#ffffff" />
     <title>{fullTitle}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="Quan Hua RSS" href="/rss.xml" />
@@ -48,9 +49,12 @@ const navLinks = [
       (() => {
         const saved = localStorage.getItem("theme");
         const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        if (saved === "dark" || (!saved && prefersDark)) {
+        const isDark = saved === "dark" || (!saved && prefersDark);
+        if (isDark) {
           document.documentElement.classList.add("dark");
         }
+        const meta = document.getElementById("theme-color-meta");
+        if (meta) meta.setAttribute("content", isDark ? "#0c0e12" : "#ffffff");
       })();
     </script>
   </head>
@@ -183,6 +187,8 @@ const navLinks = [
         btn.addEventListener("click", () => {
           const isDark = document.documentElement.classList.toggle("dark");
           localStorage.setItem("theme", isDark ? "dark" : "light");
+          const meta = document.getElementById("theme-color-meta");
+          if (meta) meta.setAttribute("content", isDark ? "#0c0e12" : "#ffffff");
           window.dispatchEvent(new Event("themechange"));
         });
       })();
