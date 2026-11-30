@@ -11,6 +11,9 @@ import { remarkMermaid } from "./src/lib/remark-mermaid.ts";
 export default defineConfig({
   site: "https://quanhua.me",
   output: "static",
+  server: {
+    port: 8888,
+  },
   adapter: cloudflare({
     imageService: "compile",
     platformProxy: {
