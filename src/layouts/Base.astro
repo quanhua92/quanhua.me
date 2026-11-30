@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import CommandMenu from "../components/CommandMenu.astro";
 
 interface Props {
   title?: string;
@@ -85,6 +86,15 @@ const navLinks = [
         <div class="flex items-center gap-2">
           <slot name="header-actions" />
           <button
+            id="cmd-trigger"
+            type="button"
+            aria-label="Search site"
+            class="inline-flex h-8 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+          >
+            <span>Search</span>
+            <kbd class="font-mono text-[10px] opacity-75">⌘K</kbd>
+          </button>
+          <button
             id="theme-toggle"
             type="button"
             aria-label="Toggle dark mode"
@@ -118,6 +128,8 @@ const navLinks = [
         </div>
       </div>
     </footer>
+
+    <CommandMenu />
 
     <script is:inline>
       (() => {

@@ -5,6 +5,8 @@ summary: "Why I built a minimal Astro + Cloudflare personal site with build-time
 tags: ["astro", "engineering", "cloudflare"]
 ---
 
+import KvCacheCalculator from "../../components/KvCacheCalculator";
+
 I wanted a fast personal home on `quanhua.me` that feels like a clean technical reader—supporting **LaTeX math**, **Mermaid diagrams**, and **interactive MDX islands** without shipping an editor or a heavy theme.
 
 ## Build-Time LaTeX (0 KB Client JS)
@@ -45,3 +47,9 @@ export function kvCacheBytes(
   return 2 * layers * heads * headDim * seqLen * bytesPerParam;
 }
 ```
+
+## Interactive MDX Islands
+
+Stateful demos hydrate lazily only when scrolled into view (`client:visible`), leaving non-interactive posts at zero React JS:
+
+<KvCacheCalculator client:visible />

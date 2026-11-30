@@ -1,0 +1,156 @@
+<dialog
+  id="cmd-dialog"
+  data-no-print
+  class="m-auto w-[min(92vw,34rem)] rounded-xl border border-[var(--border)] bg-[var(--bg)] p-0 text-[var(--text)] shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-[2px]"
+>
+  <div class="flex items-center border-b border-[var(--border)] px-3.5 py-2.5">
+    <span class="mr-2 font-mono text-xs text-[var(--text-muted)]">/</span>
+    <input
+      id="cmd-input"
+      type="text"
+      autocomplete="off"
+      placeholder="Search blog, news, tags, headings..."
+      class="w-full bg-transparent text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none"
+    />
+    <kbd
+      class="ml-2 rounded border border-[var(--border)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]"
+    >
+      ESC
+    </kbd>
+  </div>
+  <ul id="cmd-results" class="max-h-80 overflow-y-auto p-1.5 text-sm"></ul>
+  <div
+    class="flex items-center justify-between border-t border-[var(--border)] px-3.5 py-2 font-mono text-[10px] text-[var(--text-muted)]"
+  >
+    <span>↑↓ navigate · ↵ open</span>
+    <span>quanhua.me</span>
+  </div>
+</dialog>
+
+<script>
+  interface SearchItem {
+    kind: "blog" | "news";
+    title: string;
+    summary: string;
+    href: string;
+    date: string;
+    tags: string[];
+    headings: string[];
+  }
+
+  const dialog = document.getElementById("cmd-dialog") as HTMLDialogElement | null;
+  const input = document.getElementById("cmd-input") as HTMLInputElement | null;
+  const list = document.getElementById("cmd-results") as HTMLUListElement | null;
+  const trigger = document.getElementById("cmd-trigger");
+
+  let cache: SearchItem[] | null = null;
+  let filtered: SearchItem[] = [];
+  let activeIndex = 0;
+
+  async function loadIndex(): Promise<SearchItem[]> {
+    if (cache) return cache;
+    const res = await fetch("/search.json");
+    cache = (await res.json()) as SearchItem[];
+    return cache;
+  }
+
+  function renderResults(): void {
+    if (!list) return;
+    list.innerHTML = "";
+    if (filtered.length === 0) {
+      const li = document.createElement("li");
+      li.className = "px-3 py-6 text-center text-xs text-[var(--text-muted)]";
+      li.textContent = "No matching posts or notes.";
+      list.appendChild(li);
+      return;
+    }
+
+    filtered.forEach((item, idx) => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = item.href;
+      a.className =
+        idx === activeIndex
+          ? "flex items-start justify-between gap-3 rounded-lg bg-[var(--bg-subtle)] px-3 py-2.5 outline-none ring-1 ring-[var(--accent)]"
+          : "flex items-start justify-between gap-3 rounded-lg px-3 py-2.5 hover:bg-[var(--bg-subtle)]";
+      a.innerHTML = `
+        <div class="min-w-0">
+          <div class="truncate font-medium text-[var(--text)]"></div>
+          <div class="mt-0.5 truncate text-xs text-[var(--text-muted)]"></div>
+        </div>
+        <span class="shrink-0 rounded border border-[var(--border)] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[var(--text-muted)]"></span>
+      `;
+      const titleEl = a.querySelector("div > div:first-child");
+      const summaryEl = a.querySelector("div > div:last-child");
+      const kindEl = a.querySelector("span");
+      if (titleEl) titleEl.textContent = item.title;
+      if (summaryEl) summaryEl.textContent = item.summary;
+      if (kindEl) kindEl.textContent = item.kind;
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+  }
+
+  function filterItems(query: string): void {
+    if (!cache) return;
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      filtered = cache.slice(0, 8);
+    } else {
+      const terms = q.split(/\s+/);
+      filtered = cache.filter((item) => {
+        const hay = `${item.title} ${item.summary} ${item.tags.join(" ")} ${item.headings.join(" ")}`.toLowerCase();
+        return terms.every((t) => hay.includes(t));
+      });
+    }
+    activeIndex = 0;
+    renderResults();
+  }
+
+  async function openDialog(): Promise<void> {
+    if (!dialog || !input) return;
+    if (!dialog.open) dialog.showModal();
+    input.value = "";
+    input.focus();
+    await loadIndex();
+    filterItems("");
+  }
+
+  trigger?.addEventListener("click", () => {
+    void openDialog();
+  });
+
+  dialog?.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  input?.addEventListener("input", () => {
+    filterItems(input.value);
+  });
+
+  input?.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      activeIndex = Math.min(activeIndex + 1, Math.max(0, filtered.length - 1));
+      renderResults();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      activeIndex = Math.max(activeIndex - 1, 0);
+      renderResults();
+    } else if (e.key === "Enter" && filtered[activeIndex]) {
+      e.preventDefault();
+      window.location.href = filtered[activeIndex].href;
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (dialog?.open) {
+        dialog.close();
+      } else {
+        void openDialog();
+      }
+    }
+  });
+</script>
