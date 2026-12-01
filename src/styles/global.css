@@ -207,6 +207,13 @@
   height: auto;
 }
 
+/* Remove browser focus outline box on Recharts click/tap */
+.recharts-wrapper:focus,
+.recharts-wrapper *:focus,
+.recharts-surface:focus {
+  outline: none !important;
+}
+
 /* Clean A4 print styling */
 @media print {
   header,
