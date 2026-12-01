@@ -24,6 +24,7 @@
     "mermaid": "^11.10.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "recharts": "^3.11.3",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
     "tailwindcss": "^4.1.0",

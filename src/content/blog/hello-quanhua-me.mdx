@@ -6,6 +6,7 @@ tags: ["astro", "engineering", "cloudflare"]
 ---
 
 import KvCacheCalculator from "../../components/KvCacheCalculator";
+import BenchmarkChart from "../../components/BenchmarkChart";
 import Callout from "../../components/mdx/Callout.astro";
 
 I wanted a fast personal home on `quanhua.me` that feels like a clean technical reader—supporting **LaTeX math**, **Mermaid diagrams**, and **interactive MDX islands** without shipping an editor or a heavy theme.
@@ -58,3 +59,22 @@ export function kvCacheBytes(
 Stateful demos hydrate lazily only when scrolled into view (`client:visible`), leaving non-interactive posts at zero React JS:
 
 <KvCacheCalculator client:visible />
+
+<BenchmarkChart
+  client:visible
+  title="Sample Decode Throughput Scaling (Illustrative)"
+  subtitle="Tokens/sec vs. batch size — hydrated lazily via client:visible (0 KB on non-chart pages)"
+  kind="line"
+  xKey="batch"
+  unit=" tok/s"
+  data={[
+    { batch: "B=1", fp16: 82, fp8: 138 },
+    { batch: "B=4", fp16: 290, fp8: 495 },
+    { batch: "B=16", fp16: 910, fp8: 1620 },
+    { batch: "B=64", fp16: 2450, fp8: 4180 },
+  ]}
+  series={[
+    { key: "fp16", label: "FP16", color: "#60a5fa" },
+    { key: "fp8", label: "FP8", color: "#34d399" },
+  ]}
+/>
