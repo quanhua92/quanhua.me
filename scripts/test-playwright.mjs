@@ -28,7 +28,7 @@ try {
   // 1. Home page + Q logo + Cmd+K quick switcher
   const homeRes = await page.goto(`${BASE}/`, { waitUntil: "load", timeout: 15000 });
   assert(homeRes?.status() === 200, `Home returned ${homeRes?.status()}`);
-  const logoOk = await page.locator('header img[src="/favicon.svg"]').evaluate((img) => {
+  const logoOk = await page.locator('header img[src="/icon-192.png"]').evaluate((img) => {
     return img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0;
   });
   assert(logoOk, "Header Q logo failed to load");
