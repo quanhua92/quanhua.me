@@ -91,18 +91,20 @@ try {
   await page.waitForSelector("[data-mermaid] svg", { timeout: 5000 });
   console.log("  ok: dark/light toggle + theme-color + Mermaid re-render");
 
-  // 3. News + API health
+  // 3. News, Contact + API health
   const newsRes = await page.goto(`${BASE}/news/`, { waitUntil: "load", timeout: 15000 });
   assert(newsRes?.status() === 200, `News returned ${newsRes?.status()}`);
+  const contactRes = await page.goto(`${BASE}/contact/`, { waitUntil: "load", timeout: 15000 });
+  assert(contactRes?.status() === 200, `Contact returned ${contactRes?.status()}`);
   const healthRes = await page.request.get(`${BASE}/api/health`);
   assert(healthRes.status() === 200, `/api/health returned ${healthRes.status()}`);
   const healthJson = await healthRes.json();
   assert(healthJson.ok === true, "/api/health ok !== true");
-  console.log("  ok: /news and /api/health");
+  console.log("  ok: /news, /contact and /api/health");
 
   // 4. Mobile viewport overflow check (375x812)
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const path of ["/", "/blog/hello-quanhua-me/", "/news/"]) {
+  for (const path of ["/", "/blog/hello-quanhua-me/", "/news/", "/contact/"]) {
     await page.goto(`${BASE}${path}`, { waitUntil: "load", timeout: 15000 });
     await page.waitForTimeout(300);
     const overflow = await page.evaluate(
