@@ -38,6 +38,9 @@ const navLinks = [
     <meta id="theme-color-meta" name="theme-color" content="#ffffff" />
     <title>{fullTitle}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title="Quan Hua RSS" href="/rss.xml" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
@@ -74,9 +77,10 @@ const navLinks = [
         <div class="flex items-center gap-6">
           <a
             href="/"
-            class="font-mono text-sm font-semibold tracking-tight text-[var(--text)] hover:text-[var(--accent)]"
+            class="inline-flex items-center gap-2 font-mono text-sm font-semibold tracking-tight text-[var(--text)] hover:text-[var(--accent)]"
           >
-            quanhua.me
+            <img src="/favicon.svg" alt="" width="20" height="20" class="h-5 w-5 rounded-[5px]" />
+            <span>quanhua.me</span>
           </a>
           <nav class="flex items-center gap-4 text-sm">
             {
