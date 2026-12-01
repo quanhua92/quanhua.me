@@ -35,6 +35,7 @@ const { Content, headings } = await render(post);
   headings={headings}
   needsMermaid={hasMermaidBlock(post.body)}
   ogImage={`/og/blog/${post.id}.png`}
+  showComments={post.data.comments}
   prev={prev}
   next={next}
 >

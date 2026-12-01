@@ -2,6 +2,7 @@
 import type { MarkdownHeading } from "astro";
 import "katex/dist/katex.min.css";
 import Base from "./Base.astro";
+import Comments from "../components/Comments.astro";
 import { formatDate } from "../lib/content";
 
 interface NavItem {
@@ -21,6 +22,7 @@ interface Props {
   headings: MarkdownHeading[];
   needsMermaid?: boolean;
   ogImage?: string;
+  showComments?: boolean;
   prev?: NavItem;
   next?: NavItem;
 }
@@ -37,6 +39,7 @@ const {
   headings,
   needsMermaid = false,
   ogImage,
+  showComments = false,
   prev,
   next,
 } = Astro.props;
@@ -124,6 +127,8 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
           </nav>
         )
       }
+
+      {showComments && <Comments />}
     </article>
 
     {
