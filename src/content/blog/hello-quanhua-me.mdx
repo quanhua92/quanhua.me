@@ -6,8 +6,13 @@ tags: ["astro", "engineering", "cloudflare"]
 ---
 
 import KvCacheCalculator from "../../components/KvCacheCalculator";
+import Callout from "../../components/mdx/Callout.astro";
 
 I wanted a fast personal home on `quanhua.me` that feels like a clean technical reader—supporting **LaTeX math**, **Mermaid diagrams**, and **interactive MDX islands** without shipping an editor or a heavy theme.
+
+<Callout type="tip" title="Zero-Bloat Default">
+  Static HTML, build-time KaTeX, and Shiki code blocks ship **0 KB** of framework JavaScript. Interactive React islands hydrate only when scrolled into view.
+</Callout>
 
 ## Build-Time LaTeX (0 KB Client JS)
 

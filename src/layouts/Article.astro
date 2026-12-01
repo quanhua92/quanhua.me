@@ -190,4 +190,59 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
       </script>
     )
   }
+
+  <script is:inline>
+    (() => {
+      const blocks = document.querySelectorAll(".prose pre.astro-code");
+      if (blocks.length === 0) return;
+
+      const copyText = async (text) => {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      };
+
+      blocks.forEach((pre) => {
+        if (pre.parentElement?.classList.contains("code-block-wrap")) return;
+        const wrap = document.createElement("div");
+        wrap.className = "code-block-wrap";
+        pre.parentNode?.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-code-btn";
+        btn.setAttribute("data-no-print", "");
+        btn.setAttribute("aria-label", "Copy code");
+        btn.textContent = "Copy";
+
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
+          try {
+            await copyText(code);
+            btn.textContent = "Copied";
+            setTimeout(() => {
+              btn.textContent = "Copy";
+            }, 1500);
+          } catch {
+            btn.textContent = "Failed";
+            setTimeout(() => {
+              btn.textContent = "Copy";
+            }, 1500);
+          }
+        });
+
+        wrap.appendChild(btn);
+      });
+    })();
+  </script>
 </Base>

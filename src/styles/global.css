@@ -135,6 +135,34 @@
   line-height: 1.6;
 }
 
+.code-block-wrap {
+  position: relative;
+}
+
+.copy-code-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.7rem;
+  line-height: 1.25;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.code-block-wrap:hover .copy-code-btn,
+.copy-code-btn:focus-visible {
+  opacity: 1;
+  color: var(--text);
+  border-color: var(--accent);
+}
+
 .prose table {
   display: block;
   max-width: 100%;

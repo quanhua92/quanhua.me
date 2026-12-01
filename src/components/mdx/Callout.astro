@@ -1,0 +1,42 @@
+---
+interface Props {
+  type?: "note" | "tip" | "warning";
+  title?: string;
+}
+
+const { type = "note", title } = Astro.props;
+
+const styles: Record<NonNullable<Props["type"]>, { label: string; border: string; badge: string }> = {
+  note: {
+    label: "Note",
+    border: "border-l-blue-500",
+    badge: "text-blue-600 dark:text-blue-400",
+  },
+  tip: {
+    label: "Tip",
+    border: "border-l-emerald-500",
+    badge: "text-emerald-600 dark:text-emerald-400",
+  },
+  warning: {
+    label: "Warning",
+    border: "border-l-amber-500",
+    badge: "text-amber-600 dark:text-amber-400",
+  },
+};
+
+const cfg = styles[type];
+---
+
+<aside
+  class:list={[
+    "not-prose my-6 rounded-r-lg border border-[var(--border)] border-l-4 bg-[var(--bg-subtle)] px-4 py-3.5 text-sm leading-relaxed",
+    cfg.border,
+  ]}
+>
+  <p class:list={["font-mono text-xs font-semibold uppercase tracking-wider", cfg.badge]}>
+    {title ?? cfg.label}
+  </p>
+  <div class="mt-1.5 text-[var(--text)] [&>p+p]:mt-2">
+    <slot />
+  </div>
+</aside>
