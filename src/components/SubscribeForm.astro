@@ -1,0 +1,111 @@
+---
+const enabled = import.meta.env.PUBLIC_SUBSCRIBE_ENABLED === "true";
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
+---
+
+{
+  enabled && (
+    <section
+      data-no-print
+      class="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-5"
+    >
+      <h2 class="text-sm font-semibold tracking-tight text-[var(--text)]">Stay in the loop</h2>
+      <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+        Occasional technical notes on LLM systems and engineering. No spam—or follow via{" "}
+        <a href="/rss.xml" class="underline hover:text-[var(--text)]">
+          RSS
+        </a>
+        .
+      </p>
+
+      <form id="subscribe-form" class="mt-3.5 space-y-2.5">
+        <div class="flex gap-2">
+          <input
+            type="email"
+            name="email"
+            required
+            autocomplete="email"
+            placeholder="you@domain.com"
+            aria-label="Email address"
+            class="min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+          />
+          <button
+            type="submit"
+            class="shrink-0 rounded-md bg-[var(--text)] px-3.5 py-1.5 text-xs font-medium text-[var(--bg)] transition-opacity hover:opacity-85 disabled:opacity-50"
+          >
+            Subscribe
+          </button>
+        </div>
+
+        {/* Honeypot for bots */}
+        <input
+          type="text"
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+          class="hidden"
+        />
+
+        {turnstileSiteKey && (
+          <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="auto" />
+        )}
+
+        <p id="subscribe-status" class="hidden text-xs" role="status" aria-live="polite" />
+      </form>
+    </section>
+  )
+}
+
+{
+  enabled && turnstileSiteKey && (
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer is:inline />
+  )
+}
+
+{
+  enabled && (
+    <script is:inline>
+      (() => {
+        const form = document.getElementById("subscribe-form");
+        const status = document.getElementById("subscribe-status");
+        if (!form || !status) return;
+
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const btn = form.querySelector('button[type="submit"]');
+          const fd = new FormData(form);
+          const email = String(fd.get("email") || "").trim();
+          const website = String(fd.get("website") || "");
+          const turnstileToken = String(fd.get("cf-turnstile-response") || "");
+
+          if (btn) btn.disabled = true;
+          status.className = "text-xs text-[var(--text-muted)]";
+          status.textContent = "Subscribing...";
+
+          try {
+            const res = await fetch("/api/subscribe", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email, website, turnstileToken }),
+            });
+            const data = await res.json();
+            if (res.ok && data.ok) {
+              status.className = "text-xs text-emerald-600 dark:text-emerald-400";
+              status.textContent = data.message || "Subscribed!";
+              form.reset();
+            } else {
+              status.className = "text-xs text-amber-600 dark:text-amber-400";
+              status.textContent = data.error || "Could not subscribe.";
+            }
+          } catch {
+            status.className = "text-xs text-amber-600 dark:text-amber-400";
+            status.textContent = "Network error. Please try again.";
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        });
+      })();
+    </script>
+  )
+}

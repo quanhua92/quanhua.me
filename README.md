@@ -60,6 +60,17 @@ pnpm build
 npx wrangler deploy
 ```
 
+### Optional Features (Giscus Comments & Newsletter)
+
+Both features stay hidden cleanly until configured (see `.env.example`):
+
+- **Giscus Comments:** Enable GitHub Discussions on `quanhua92/quanhua.me`, grab your repo/category IDs at [giscus.app](https://giscus.app), and set `PUBLIC_GISCUS_REPO_ID` + `PUBLIC_GISCUS_CATEGORY_ID` in Cloudflare Workers build variables.
+- **Newsletter (`/api/subscribe`):** Set `PUBLIC_SUBSCRIBE_ENABLED=true` (and optional `PUBLIC_TURNSTILE_SITE_KEY`) in build variables, then add Worker secrets:
+  ```bash
+  npx wrangler secret put BUTTONDOWN_API_KEY
+  npx wrangler secret put TURNSTILE_SECRET_KEY
+  ```
+
 ### Custom Domain, SSL, Email & Redirects
 
 1. **DNS:** Add `quanhua.me` to Cloudflare and update nameservers at your registrar (Namecheap).

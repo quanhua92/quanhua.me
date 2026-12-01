@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import SubscribeForm from "../components/SubscribeForm.astro";
 import {
   getPublishedBlog,
   getPublishedNews,
@@ -130,6 +131,8 @@ const latestNews = news.slice(0, 5);
           </section>
         )
       }
+
+      <SubscribeForm />
     </aside>
   </div>
 </Base>
