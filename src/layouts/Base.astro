@@ -7,6 +7,7 @@ interface Props {
   description?: string;
   canonicalPath?: string;
   ogType?: "website" | "article";
+  ogImage?: string;
 }
 
 const {
@@ -14,10 +15,13 @@ const {
   description = "Personal site, technical notes, and interactive experiments by Quan Hua.",
   canonicalPath = Astro.url.pathname,
   ogType = "website",
+  ogImage = "/og/default.png",
 } = Astro.props;
 
 const fullTitle = title === "Quan Hua" ? "Quan Hua — quanhua.me" : `${title} — Quan Hua`;
-const canonicalUrl = new URL(canonicalPath, Astro.site ?? "https://quanhua.me").toString();
+const siteOrigin = Astro.site ?? "https://quanhua.me";
+const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
+const ogImageUrl = new URL(ogImage, siteOrigin).toString();
 const pathname = Astro.url.pathname;
 
 const navLinks = [
@@ -41,9 +45,13 @@ const navLinks = [
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <slot name="head" />
     <script is:inline>
       (() => {

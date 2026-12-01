@@ -20,6 +20,7 @@ interface Props {
   sectionHref: string;
   headings: MarkdownHeading[];
   needsMermaid?: boolean;
+  ogImage?: string;
   prev?: NavItem;
   next?: NavItem;
 }
@@ -35,6 +36,7 @@ const {
   sectionHref,
   headings,
   needsMermaid = false,
+  ogImage,
   prev,
   next,
 } = Astro.props;
@@ -42,7 +44,7 @@ const {
 const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
-<Base title={title} description={description} ogType="article">
+<Base title={title} description={description} ogType="article" ogImage={ogImage}>
   <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_220px]">
     <article class="min-w-0 max-w-[70ch]">
       <div class="mb-6 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">

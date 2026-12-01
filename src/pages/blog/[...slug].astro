@@ -34,6 +34,7 @@ const { Content, headings } = await render(post);
   sectionHref="/blog/"
   headings={headings}
   needsMermaid={hasMermaidBlock(post.body)}
+  ogImage={`/og/blog/${post.id}.png`}
   prev={prev}
   next={next}
 >
