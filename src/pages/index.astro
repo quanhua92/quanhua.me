@@ -17,9 +17,19 @@ const [posts, news, tags] = await Promise.all([
 
 const latestPosts = posts.slice(0, 6);
 const latestNews = news.slice(0, 5);
+
+const homeJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Quan Hua",
+  url: "https://quanhua.me",
+  email: "mailto:hi@quanhua.me",
+  sameAs: ["https://github.com/quanhua92"],
+  jobTitle: "Software & AI Engineer",
+};
 ---
 
-<Base>
+<Base jsonLd={homeJsonLd}>
   <section class="max-w-2xl">
     <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Quan Hua</h1>
     <p class="mt-3 text-base leading-relaxed text-[var(--text-muted)]">

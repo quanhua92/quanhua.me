@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "astro dev",
     "og": "node scripts/generate-og.mjs",
-    "build": "node scripts/generate-og.mjs && astro check && astro build",
+    "check:links": "node scripts/check-links.mjs",
+    "new:post": "node scripts/new-content.mjs blog",
+    "new:news": "node scripts/new-content.mjs news",
+    "build": "node scripts/generate-og.mjs && astro check && astro build && node scripts/check-links.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test:e2e": "node scripts/test-playwright.mjs",
