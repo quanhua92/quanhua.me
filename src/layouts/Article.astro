@@ -65,6 +65,13 @@ const articleJsonLd = {
 ---
 
 <Base title={title} description={description} ogType="article" ogImage={ogImage} jsonLd={articleJsonLd}>
+  <div
+    id="reading-progress"
+    data-no-print
+    aria-hidden="true"
+    class="pointer-events-none fixed top-14 left-0 z-20 h-[2px] w-0 bg-[var(--accent)] transition-[width] duration-75"
+  ></div>
+
   <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_220px]">
     <article class="min-w-0 max-w-[70ch]">
       <div class="mb-6 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
@@ -106,6 +113,31 @@ const articleJsonLd = {
               </a>
             ))}
           </div>
+        )
+      }
+
+      {
+        tocHeadings.length > 0 && (
+          <details
+            data-no-print
+            class="mt-6 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3 lg:hidden"
+          >
+            <summary class="cursor-pointer select-none font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              On this page ({tocHeadings.length})
+            </summary>
+            <ul class="mt-3 space-y-2 border-t border-[var(--border)] pt-3 text-xs">
+              {tocHeadings.map((heading) => (
+                <li class:list={[heading.depth === 3 && "pl-3"]}>
+                  <a
+                    href={`#${heading.slug}`}
+                    class="block leading-snug text-[var(--text-muted)] hover:text-[var(--text)]"
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
         )
       }
 
@@ -266,6 +298,33 @@ const articleJsonLd = {
         });
 
         wrap.appendChild(btn);
+      });
+    })();
+  </script>
+
+  <script is:inline>
+    (() => {
+      const bar = document.getElementById("reading-progress");
+      if (!bar) return;
+      const update = () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      };
+      update();
+      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update, { passive: true });
+
+      document.querySelectorAll(".prose h2[id], .prose h3[id]").forEach((heading) => {
+        if (heading.querySelector(".heading-anchor")) return;
+        const a = document.createElement("a");
+        a.href = `#${heading.id}`;
+        a.className = "heading-anchor";
+        a.setAttribute("aria-label", "Link to section");
+        a.setAttribute("data-no-print", "");
+        a.textContent = "#";
+        heading.appendChild(a);
       });
     })();
   </script>

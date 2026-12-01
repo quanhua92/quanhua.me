@@ -7,6 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { remarkMermaid } from "./src/lib/remark-mermaid.ts";
+import { rehypeEnhancements } from "./src/lib/rehype-enhancements.ts";
 
 export default defineConfig({
   site: "https://quanhua.me",
@@ -26,7 +27,7 @@ export default defineConfig({
   integrations: [mdx(), react(), sitemap()],
   markdown: {
     remarkPlugins: [remarkMermaid, [remarkMath, { singleDollarTextMath: true }]],
-    rehypePlugins: [rehypeKatex],
+    rehypePlugins: [rehypeKatex, rehypeEnhancements],
     shikiConfig: {
       themes: {
         light: "github-light",
