@@ -48,8 +48,8 @@ export default function BenchmarkChart({
         {subtitle && <p className="mt-0.5 text-xs text-[var(--text-muted)]">{subtitle}</p>}
       </div>
 
-      <div className="h-[300px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-[300px] w-full min-w-0">
+        <ResponsiveContainer width="100%" height={300} minWidth={0}>
           <ChartComponent data={data} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis

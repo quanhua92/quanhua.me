@@ -9,6 +9,7 @@
     "build": "node scripts/generate-og.mjs && astro check && astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test:e2e": "node scripts/test-playwright.mjs",
     "cf:preview": "wrangler dev",
     "deploy": "pnpm build && wrangler deploy"
   },
@@ -36,6 +37,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "playwright-core": "^1.65.1",
     "satori": "^0.64.2",
     "typescript": "^5.8.0",
     "wrangler": "^4.20.0"
